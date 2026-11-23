@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <fstream>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 #include <cstdlib>
 #include <chrono>
@@ -44,6 +45,22 @@ std::string ApiError(const CharacterHttpResponse& response) {
     if(status==429)return "API 限流或配额不足，请稍后手动重试";
     if(status==400||status==404)return "API 请求失败：检查模型名称、API Host 和图片要求";
     return "百炼服务失败，HTTP "+std::to_string(status)+"；请检查服务状态后手动重试";
+}
+std::string ImageDownloadError(const CharacterHttpResponse& response) {
+    std::string error = "生成成功，但图片下载失败（HTTP " + std::to_string(response.status);
+    const std::string_view body = response.body;
+    const auto tag = body.find("<Code>");
+    if (tag != std::string_view::npos) {
+        const auto start = tag + std::string_view("<Code>").size();
+        const auto end = body.find("</Code>", start);
+        const auto code = end == std::string_view::npos ? std::string_view{} : body.substr(start, end - start);
+        if (code == "SignatureDoesNotMatch" || code == "AccessDenied" || code == "RequestExpired" ||
+            code == "NoSuchKey" || code == "InvalidAccessKeyId" || code == "SecurityTokenExpired") {
+            error += " / ";
+            error += code;
+        }
+    }
+    return error + "）";
 }
 }
 
@@ -202,9 +219,20 @@ void CharacterGenerationJob::Start(CharacterGenerationSettings settings, std::st
             if(state->cancelled)throw std::runtime_error("Cancelled");
             if(settings.smart) {
                 state->stage=1;
-                const auto analysis=transport({settings.apiHost+"/compatible-mode/v1/chat/completions","POST",key,
-                    CharacterAnalysisRequest(settings,pngBytes),2*1024*1024},state->cancelled);
-                if(analysis.status==401||analysis.status==403)throw std::runtime_error("图片分析："+ApiError(analysis));
+                CharacterHttpResponse analysis;
+                try {
+                    analysis = transport({settings.apiHost + "/compatible-mode/v1/chat/completions", "POST", key,
+                        CharacterAnalysisRequest(settings, pngBytes), 2 * 1024 * 1024}, state->cancelled);
+                } catch (const std::exception&) {
+                    // The image model is a separate request and can still succeed.
+                }
+                if (analysis.status == 401) throw std::runtime_error("图片分析：" + ApiError(analysis));
+                if (analysis.status == 403) {
+                    const auto code = ApiCode(analysis);
+                    if (code != "AccessDenied.Unpurchased" && code != "AllocationQuota.FreeTierOnly" &&
+                        code != "Model.AccessDenied" && code != "access_denied")
+                        throw std::runtime_error("图片分析：" + ApiError(analysis));
+                }
                 try {
                     state->analysis=ParseCharacterAnalysis(analysis);
                     const auto addition="；图片外观分析："+state->analysis.appearance;
@@ -224,10 +252,10 @@ void CharacterGenerationJob::Start(CharacterGenerationSettings settings, std::st
                 for(int attempt=0;attempt<3&&!state->cancelled;++attempt) {
                     try {image=transport({url,"GET",{},{},32*1024*1024},state->cancelled);}
                     catch(...) {if(attempt==2)throw;image.status=503;}
-                    if(image.status==200||image.status<500&&image.status!=429)break;
+                    if (image.status == 200 || (image.status < 500 && image.status != 429)) break;
                     if(attempt<2)for(int tick=0;tick<10&&!state->cancelled;++tick)std::this_thread::sleep_for(std::chrono::milliseconds(20));
                 }
-                if (image.status != 200) throw std::runtime_error("生成成功，但图片下载失败；请检查网络后重试");
+                if (image.status != 200) throw std::runtime_error(ImageDownloadError(image));
                 if (image.body.empty() || image.body.size() > 32 * 1024 * 1024) throw std::runtime_error("生成图片大小无效");
                 if (!state->cancelled) state->image = std::move(image.body);
             }

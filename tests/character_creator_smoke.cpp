@@ -1,5 +1,6 @@
 #include "character_creator.h"
 #include "character_art.h"
+#include "character_image.h"
 #include "character_repository.h"
 #include "ui_font.h"
 #include "file_path.h"
@@ -39,13 +40,28 @@ struct CharacterCreatorTestAccess {
         c.autoName_=!manual;c.manualCombat_=manual;c.name_=manual?"手动角色":"新角色";c.combat_=2;
         const auto analysis=Json{{"choices",Json::array({{{"message",{{"content",Json{{"name","智能测试"},{"appearance","蓝色外套"},{"combat","ranged"}}.dump()}}}}})}}.dump();
         auto settings=c.settings_;settings.smart=true;
-        c.job_.Start(settings,"fake-test-credential",c.sourcePng_,[bytes=c.sourcePng_,analysis](const CharacterHttpRequest& r,const std::atomic_bool&){
+        Image greenScreen = GenImageColor(40, 48, GREEN);
+        ImageDrawRectangle(&greenScreen, 10, 8, 20, 32, RED);
+        int size = 0;
+        auto* data = ExportImageToMemory(greenScreen, ".png", &size);
+        UnloadImage(greenScreen);
+        if (!data) throw std::runtime_error("Could not encode the green screen fixture");
+        std::string sprite(reinterpret_cast<char*>(data), size);
+        MemFree(data);
+        c.job_.Start(settings,"fake-test-credential",c.sourcePng_,[bytes=std::move(sprite),analysis](const CharacterHttpRequest& r,const std::atomic_bool&){
             if(r.url.ends_with("/chat/completions"))return CharacterHttpResponse{200,analysis};
             if(r.method=="POST")return CharacterHttpResponse{200,R"({"output":{"choices":[{"message":{"content":[{"image":"https://fixture.example.test/sprite.png"}]}}]}})"};
             return CharacterHttpResponse{200,bytes};
         });
     }
     static bool HasPreview(const CharacterCreator& c) { return c.hasPreview_; }
+    static bool CloudPreviewIsKeyed(const CharacterCreator& c) {
+        const Image sprite = LoadCharacterImage(c.stagingFile_.parent_path() / "sprite.png");
+        if (!sprite.data) return false;
+        const bool keyed = sprite.width == 32 && sprite.height == 44;
+        UnloadImage(sprite);
+        return keyed;
+    }
     static bool Attacking(const CharacterCreator& c) { return c.animator_.Action()==CharacterAction::Attack; }
     static void Error(CharacterCreator& c) {
         try { CharacterGenerationImageUrl({403,R"({"code":"AllocationQuota.FreeTierOnly"})"}); }
@@ -176,6 +192,8 @@ int main(int argc, char** argv) {
             while(CharacterCreatorTestAccess::Busy(creator)&&std::chrono::steady_clock::now()<deadline)std::this_thread::sleep_for(std::chrono::milliseconds(1));
             if(CharacterCreatorTestAccess::Busy(creator))throw std::runtime_error("Smart fixture timed out");
             creator.Update(.016F,art);
+            if (!CharacterCreatorTestAccess::CloudPreviewIsKeyed(creator))
+                throw std::runtime_error("Cloud preview kept the green screen after using the original image");
             if(manual?!CharacterCreatorTestAccess::ManualPreserved(creator):!CharacterCreatorTestAccess::SuggestionApplied(creator))
                 throw std::runtime_error("Smart suggestion overwrote manual choice or was not applied");
             render(manual?"creator-smart-manual.png":"creator-smart-auto.png");

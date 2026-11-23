@@ -156,7 +156,9 @@ bool CharacterCreator::Update(float dt, CharacterArt& art, const std::function<v
                 analysisDescription_=analysis.appearance;
             }
             if (generated_.data) UnloadImage(generated_);
-            generated_ = image; InvalidatePreview(); MakePreview(art);
+            generated_ = image;
+            removeGreen_ = true;
+            InvalidatePreview(); MakePreview(art);
             status_ = analysis.fallback?"智能分析不可用，已按原始描述生成；请手动选择动作模板":
                 analysis.combat>=0?"智能生成完成；已补全角色名称与动作建议，可调整后保存":"生成完成；检查轮廓和背景，预览动作后保存";
         } catch (const std::exception& e) { status_ = e.what(); }

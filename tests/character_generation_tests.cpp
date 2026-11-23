@@ -66,6 +66,21 @@ int main(int argc, char** argv) { try {
     Wait(job); std::string image,error;
     Require(job.Take(image,error) && image=="png-result" && error.empty() && calls==2,"Generation/download chain failed");
     Require(!job.Take(image,error),"Result was delivered twice");
+    for (const std::string code : {"SignatureDoesNotMatch", "private-oss-code"}) {
+        int requests = 0;
+        job.Start(settings, "private-test-key", "abc", [&](const CharacterHttpRequest& r, const std::atomic_bool&) {
+            ++requests;
+            if (r.method == "POST") return CharacterHttpResponse{200, officialResponse};
+            return CharacterHttpResponse{403, "<Error><Code>" + code +
+                "</Code><Message>private-test-key https://assets.example.test/?Signature=abc</Message></Error>"};
+        });
+        Wait(job);
+        Require(job.Take(image, error) && image.empty() && requests == 2 &&
+                error.find("HTTP 403") != std::string::npos &&
+                (error.find(code) != std::string::npos) == (code == "SignatureDoesNotMatch") &&
+                error.find("private-test-key") == std::string::npos && error.find("Signature=abc") == std::string::npos,
+                "Download diagnostics lost the status, exposed private fields, or resubmitted generation");
+    }
     settings.smart=true;int analyses=0,generations=0,downloads=0;
     const auto analyzed=Json{{"choices",Json::array({{{"message",{{"content",Json{{"name","蓝衣术师"},{"appearance","蓝色外套，手持法杖"},{"combat","caster"}}.dump()}}}}})}}.dump();
     job.Start(settings,"test-key","abc",[&](const CharacterHttpRequest& r,const std::atomic_bool&){
@@ -98,12 +113,24 @@ int main(int argc, char** argv) { try {
             "Free-tier exhaustion misreported, leaked response, or retried generation");
     }
     settings.smart=true;
-    int quotaCalls=0;
-    job.Start(settings,"test-key","abc",[&](const CharacterHttpRequest&,const std::atomic_bool&){
-        ++quotaCalls;return CharacterHttpResponse{403,R"({"error":{"code":"AllocationQuota.FreeTierOnly"}})"};
-    });
-    Wait(job);Require(job.Take(image,error)&&quotaCalls==1&&error.find("图片分析")!=std::string::npos&&error.find("免费额度")!=std::string::npos,
-        "Analysis quota failure lost stage or submitted a generation");
+    for (const std::string code : {"AllocationQuota.FreeTierOnly", "AccessDenied.Unpurchased",
+                                   "Model.AccessDenied", "access_denied", "network"}) {
+        int generationRequests = 0;
+        job.Start(settings, "test-key", "abc", [&](const CharacterHttpRequest& r, const std::atomic_bool&) -> CharacterHttpResponse {
+            if (r.url.ends_with("/chat/completions")) {
+                if (code == "network") throw std::runtime_error("Network unavailable");
+                return {403, Json{{"error", {{"code", code}}}}.dump()};
+            }
+            if (r.method == "POST") {
+                ++generationRequests;
+                return {200, officialResponse};
+            }
+            return {200, "png"};
+        });
+        Wait(job);
+        Require(job.Take(image, error, &analysis) && image == "png" && error.empty() &&
+                analysis.fallback && generationRequests == 1, "Optional analysis failure blocked image generation");
+    }
     settings.smart=false;
     job.Start(settings,"private-test-key","abc",[](const CharacterHttpRequest&,const std::atomic_bool&)->CharacterHttpResponse { throw std::runtime_error("private-test-key"); });
     Wait(job); Require(job.Take(image,error) && error.find("private-test-key")==std::string::npos,"Failure exposed credential");

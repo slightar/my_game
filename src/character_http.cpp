@@ -64,12 +64,15 @@ CharacterHttpResponse SendCharacterHttp(const CharacterHttpRequest& input, const
     // Do not forward API credentials through redirects, or silently downgrade TLS.
     DWORD policy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
     Check(WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY, &policy, sizeof(policy)));
-    std::wstring headers = L"Content-Type: application/json\r\n";
+    // An empty GET must preserve the headers used to sign the OSS download URL.
+    std::wstring headers;
+    if (!input.body.empty()) headers = L"Content-Type: application/json\r\n";
     if (!input.bearer.empty()) {
         if (input.bearer.find_first_of("\r\n") != std::string::npos) throw std::runtime_error("Invalid API key");
         headers += L"Authorization: Bearer " + Wide(input.bearer) + L"\r\n";
     }
-    Check(WinHttpSendRequest(request, headers.c_str(), static_cast<DWORD>(headers.size()),
+    Check(WinHttpSendRequest(request, headers.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : headers.c_str(),
+        static_cast<DWORD>(headers.size()),
         input.body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char*>(input.body.data()),
         static_cast<DWORD>(input.body.size()), static_cast<DWORD>(input.body.size()), 0));
     if (cancelled) throw std::runtime_error("Cancelled");
