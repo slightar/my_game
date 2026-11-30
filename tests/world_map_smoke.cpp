@@ -58,6 +58,7 @@ struct WorldPreviewTestAccess {
         game.player_->Reset(c);
     }
     static MainMenu& Menu(Game& game){return game.mainMenu_;}
+    static const std::vector<Bullet>& Projectiles(const Game& game) { return game.bullets_; }
     static bool LabGlyphs(Game& game){return game.developerRoom_.GlyphsSupported(game.uiFont_);}
     static bool VarietyGlyphs(Game& game){return game.uiFont_.SupportsText("后撤 · 扇形飞刀连环爆破 · 寻找空隙安全空隙低空榴弹 · 跳跃避开扇形冰刃 · 变换站位落矛阵 · 离开标记冰雨顺序会变化");}
     static bool ShadowGlyphs(Game& game){return game.uiFont_.SupportsText("跳跃避开向右避开向左避开离开路线离开红圈←→");}
@@ -178,6 +179,35 @@ int main(int argc,char** argv){
         const auto press=[&](int k){key(k,true);game.Update(1.0F/60);key(k,false);game.Update(1.0F/60);};
         const auto check=[](bool ok,const char* msg){if(!ok)throw std::runtime_error(msg);};
         const auto output=Utf8Path(GetApplicationDirectory())/"world-qa";std::filesystem::create_directories(output);
+        const auto capture=[&](const std::string& name){auto t=LoadRenderTexture(1280,720);BeginTextureMode(t);game.Draw(1,{});EndTextureMode();
+            auto im=LoadImageFromTexture(t.texture);ImageFlipVertical(&im);check(ExportImage(im,(output/(name+".png")).string().c_str()),"Screenshot failed");UnloadImage(im);UnloadRenderTexture(t);};
+        if (argc == 3 && std::string_view(argv[1]) == "--agent-draft") {
+            auto& menu = WorldPreviewTestAccess::Menu(game);
+            int selection = 2;
+            for (const auto* c = menu.CharacterForSelection(selection); c && c->id != argv[2];
+                 c = menu.CharacterForSelection(++selection)) {}
+            const auto* draft = menu.CharacterForSelection(selection);
+            check(draft && draft->id == argv[2] && draft->skills.size() == 2, "Agent draft was not loaded into the roster");
+            menu.OpenCharacterSelect();
+            for (int i = 0; i < selection; ++i) press(KEY_DOWN);
+            press(KEY_ENTER);
+            capture("agent-roster");
+            press(KEY_C);
+            check(menu.SelectedCharacterIndex(0) == selection, "Could not assign agent draft to the active slot");
+            WorldPreviewTestAccess::Home(game);
+            press(KEY_F12);
+            check(WorldPreviewTestAccess::LabActive(game), "Agent draft test could not enter developer room");
+            press(KEY_E);
+            const auto& projectiles = WorldPreviewTestAccess::Projectiles(game);
+            check(projectiles.size() == 1 && projectiles[0].damage == 3, "Agent draft E skill did not fire the expected heavy shot");
+            press(KEY_Q);
+            check(projectiles.size() == 4 && std::count_if(projectiles.begin(), projectiles.end(),
+                [](const Bullet& bullet) { return bullet.damage == 1; }) == 3,
+                "Agent draft Q skill did not fire the expected three spread shots");
+            capture("agent-skills");
+            std::cout << "Agent draft loaded, assigned to slot 1, and E/Q skills fired in the game\n";
+            return 0;
+        }
         MainMenu map(output/"menu-fixture");map.OpenWorldMap();
         const auto mouse=[](unsigned type,int a,int b=0){PlayAutomationEvent({0,type,{a,b,0,0}});};
         const auto click=[&](int x,int y){mouse(7,x,y);mouse(6,MOUSE_BUTTON_LEFT);map.Update();mouse(5,MOUSE_BUTTON_LEFT);return map.Update();};
@@ -186,8 +216,6 @@ int main(int argc,char** argv){
         mouse(5,MOUSE_BUTTON_LEFT);check(map.Update()==MenuAction::None&&map.SelectedWorldRegion()=="bridge","Drag activated node");
         click(840,166);check(map.SelectedWorldRegion()=="prts","System navigation failed");
         check(click(1090,594)==MenuAction::StartWorldPreview,"Room entry button failed");
-        const auto capture=[&](const std::string& name){auto t=LoadRenderTexture(1280,720);BeginTextureMode(t);game.Draw(1,{});EndTextureMode();
-            auto im=LoadImageFromTexture(t.texture);ImageFlipVertical(&im);check(ExportImage(im,(output/(name+".png")).string().c_str()),"Screenshot failed");UnloadImage(im);UnloadRenderTexture(t);};
         if(argc>1&&std::string_view(argv[1])=="--texas-crescent") {
             WorldPreviewTestAccess::Home(game);press(KEY_F12);
             check(WorldPreviewTestAccess::LabActive(game),"Crescent fixture did not open lab");

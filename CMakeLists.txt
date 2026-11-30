@@ -34,6 +34,13 @@ endif()
 add_executable(character_tool src/character_tool.cpp)
 target_link_libraries(character_tool PRIVATE character_core)
 
+add_executable(content_agent src/content_agent_cli.cpp src/content_agent.cpp)
+target_link_libraries(content_agent PRIVATE character_core)
+add_custom_command(TARGET content_agent POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CMAKE_SOURCE_DIR}/examples/single_sprite.png
+                $<TARGET_FILE_DIR:content_agent>/agent_sample_sprite.png)
+
 add_executable(my_game
         src/main.cpp
         src/game.cpp src/developer_room_game.cpp src/world_preview.cpp src/world_scenery.cpp
@@ -80,6 +87,9 @@ if (BUILD_TESTING)
     add_executable(character_generation_tests tests/character_generation_tests.cpp)
     target_link_libraries(character_generation_tests PRIVATE character_core)
     add_test(NAME character_generation_tests COMMAND character_generation_tests)
+    add_executable(content_agent_tests tests/content_agent_tests.cpp src/content_agent.cpp)
+    target_link_libraries(content_agent_tests PRIVATE character_core)
+    add_test(NAME content_agent_tests COMMAND content_agent_tests)
     add_executable(character_creator_smoke tests/character_creator_smoke.cpp
         src/character_art.cpp src/ui_font.cpp src/terminal_ui.cpp)
     target_link_libraries(character_creator_smoke PRIVATE character_core prts_narration)
@@ -160,9 +170,9 @@ add_custom_command(TARGET my_game POST_BUILD
 if (WIN32)
     target_link_libraries(my_game PRIVATE imm32)
     if (MINGW)
-        set(GAME_EXECUTABLES my_game character_tool)
+        set(GAME_EXECUTABLES my_game character_tool content_agent)
         if (BUILD_TESTING)
-            list(APPEND GAME_EXECUTABLES character_generation_tests character_creator_smoke)
+            list(APPEND GAME_EXECUTABLES character_generation_tests character_creator_smoke content_agent_tests)
             list(APPEND GAME_EXECUTABLES prts_narrator_tests world_layout_tests world_map_smoke character_tests character_render_smoke progress_tests settings_tests enemy_tests chapter_roster_tests story_boss_tests adaptive_difficulty_tests w_combat_tests boss_variety_tests boss_expansion_tests boss_animation_timing_tests winter_boss_tests developer_room_tests game_enemy_smoke ui_interaction_tests)
         endif()
         get_filename_component(MINGW_RUNTIME_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
@@ -177,5 +187,6 @@ if (WIN32)
                         $<TARGET_FILE_DIR:${GAME_EXECUTABLE}>)
         endforeach()
         target_link_options(character_tool PRIVATE -municode)
+        target_link_options(content_agent PRIVATE -municode)
     endif()
 endif()
