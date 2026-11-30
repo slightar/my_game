@@ -34,12 +34,16 @@ endif()
 add_executable(character_tool src/character_tool.cpp)
 target_link_libraries(character_tool PRIVATE character_core)
 
-add_executable(content_agent src/content_agent_cli.cpp src/content_agent.cpp)
+add_executable(content_agent src/content_agent_cli.cpp src/content_agent.cpp src/content_agent_config.cpp)
 target_link_libraries(content_agent PRIVATE character_core)
 add_custom_command(TARGET content_agent POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 ${CMAKE_SOURCE_DIR}/examples/single_sprite.png
                 $<TARGET_FILE_DIR:content_agent>/agent_sample_sprite.png)
+add_custom_command(TARGET content_agent POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CMAKE_SOURCE_DIR}/config/content_agent.json
+                $<TARGET_FILE_DIR:content_agent>/content_agent.json)
 
 add_executable(my_game
         src/main.cpp
@@ -87,7 +91,7 @@ if (BUILD_TESTING)
     add_executable(character_generation_tests tests/character_generation_tests.cpp)
     target_link_libraries(character_generation_tests PRIVATE character_core)
     add_test(NAME character_generation_tests COMMAND character_generation_tests)
-    add_executable(content_agent_tests tests/content_agent_tests.cpp src/content_agent.cpp)
+    add_executable(content_agent_tests tests/content_agent_tests.cpp src/content_agent.cpp src/content_agent_config.cpp)
     target_link_libraries(content_agent_tests PRIVATE character_core)
     add_test(NAME content_agent_tests COMMAND content_agent_tests)
     add_executable(character_creator_smoke tests/character_creator_smoke.cpp

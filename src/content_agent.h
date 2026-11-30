@@ -4,6 +4,7 @@
 #include <chrono>
 #include <functional>
 #include <string>
+#include "content_agent_config.h"
 
 using ContentDeadline = std::chrono::steady_clock::time_point;
 
@@ -21,4 +22,5 @@ struct ContentAgentResult {
 };
 
 ContentAgentResult RunContentAgent(const std::string& goal, const std::string& taskId,
-                                  const ContentAgentHooks& hooks);
+                                  const ContentAgentHooks& hooks,
+                                  const ContentAgentConfig& config = {});

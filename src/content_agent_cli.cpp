@@ -76,9 +76,10 @@ CharacterHttpResponse WaitForModel(CharacterHttpRequest request, ContentDeadline
 }
 
 Json AskBailian(const CharacterGenerationSettings& settings, const std::string& key,
-                const Json& messages, ContentDeadline deadline, const std::function<void(Json)>& log) {
+                const Json& messages, ContentDeadline deadline, const std::function<void(Json)>& log,
+                const ContentAgentConfig& config) {
     const Json body{{"model", settings.analysisModel}, {"messages", messages},
-                    {"max_tokens", 1200}, {"enable_thinking", false},
+                    {"max_tokens", config.maxTokens}, {"enable_thinking", false},
                     {"response_format", {{"type", "json_object"}}}};
     const auto start = Clock::now();
     CharacterHttpResponse response;
@@ -97,6 +98,7 @@ Json AskBailian(const CharacterGenerationSettings& settings, const std::string& 
     const auto requestId = DiagnosticField(envelope, "request_id");
     log({{"event", "model_response"}, {"model", settings.analysisModel}, {"http_status", response.status},
          {"error_code", code}, {"request_id", requestId}, {"completion_id", DiagnosticField(envelope, "id")},
+         {"usage", envelope.is_object() ? envelope.value("usage", Json::object()) : Json::object()},
          {"duration_ms", std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count()}});
     if (response.status != 200) {
         std::cerr << "Bailian HTTP " << response.status << ' ' << code;
@@ -129,6 +131,9 @@ void SaveDraft(const Json& package, const fs::path& destination, const fs::path&
     // Only a complete directory receives the final name. An I/O failure leaves
     // the .pending directory available for inspection.
     fs::rename(staging, destination);
+    std::ifstream saved(destination / "character.json", std::ios::binary);
+    const auto reread = Json::parse(saved);
+    if (reread != package.at("character")) throw std::runtime_error("Saved character differs from validated draft");
 }
 
 bool Confirm(const Json& package, const fs::path& destination, ContentDeadline deadline) {
@@ -191,6 +196,8 @@ int Run(int argc, const fs::path& goal, const fs::path& model) {
     const auto key = LoadCharacterApiKey(app / "save" / "character_api.local.json");
     if (key.empty()) throw std::runtime_error("Missing API key. Set DASHSCOPE_API_KEY or configure save/character_api.local.json next to the executable.");
     auto settings = CharacterGenerationSettings::Load(app / "save" / "character_generation.json");
+    const auto config = ContentAgentConfig::Load(app / "content_agent.json");
+    settings.analysisModel = config.model;
     if (!model.empty()) settings.analysisModel = Utf8(model);
     settings.Validate();
     const auto sprite = app / "agent_sample_sprite.png";
@@ -216,17 +223,19 @@ int Run(int argc, const fs::path& goal, const fs::path& model) {
     std::cout << "任务日志 " << Utf8(logFile) << '\n' << std::flush;
     const auto result = RunContentAgent(Utf8(goal), taskId, {
         [&](const Json& messages, ContentDeadline deadline) {
-            return AskBailian(settings, key, messages, deadline, log);
+            return AskBailian(settings, key, messages, deadline, log, config);
         },
         [&](const Json& package, ContentDeadline deadline) { return Confirm(package, destination, deadline); },
         [&](const Json& package) { SaveDraft(package, destination, sprite); },
         [&](Json event) {
             if (event.at("event") == "model_request")
                 std::cout << "正在请求模型，第 " << event.at("step") << " 轮\n" << std::flush;
+            if (event.at("event") == "tool" && event.at("result").contains("message"))
+                std::cout << event.at("result").at("message").get<std::string>() << '\n';
             log(std::move(event));
         },
         [] { return interrupted.load(); }
-    });
+    }, config);
     std::cout << "任务状态 " << result.status << "，模型轮次 " << result.modelTurns << '\n';
     if (result.status != "saved") return 1;
     std::cout << "已保存 " << Utf8(destination) << '\n';

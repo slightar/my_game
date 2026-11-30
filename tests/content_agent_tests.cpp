@@ -122,6 +122,21 @@ int main() try {
     Require(modelError.Run().status == "model_error" && modelError.approvals == 0 && modelError.saves == 0,
             "Provider failure was reported as a successful draft");
 
+    for (const auto& [field, status] : {std::pair{"clarify", "needs_information"},
+                                       std::pair{"unsupported", "unsupported"}}) {
+        Simulation terminal;
+        terminal.hooks.askModel = [field](const Json&, ContentDeadline) { return Json{{field, "请调整角色需求。"}}; };
+        Require(terminal.Run().status == status && terminal.approvals == 0 && terminal.saves == 0,
+                "Terminal feedback saved an unwanted draft");
+    }
+
+    Simulation invalidFeedback;
+    invalidFeedback.hooks.askModel = [](const Json&, ContentDeadline) {
+        return Json{{"clarify", "请说明定位。"}, {"finish", "draft_1"}};
+    };
+    Require(invalidFeedback.Run().status == "correction_limit" && invalidFeedback.saves == 0,
+            "Ambiguous feedback bypassed the action schema");
+
     std::cout << "Content agent tests passed\n";
     return 0;
 } catch (const std::exception& error) {

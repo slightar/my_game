@@ -10,13 +10,6 @@ using Json = nlohmann::json;
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
 
-constexpr auto kMaxTurns = 8;
-constexpr auto kMaxCorrections = 2;
-constexpr auto kTaskTime = 150s;
-constexpr auto kModelTime = 30s;
-constexpr auto kReviewTime = 45s;
-constexpr auto kToolTime = 2s;
-
 // Keep the model contract narrow. Tools only receive data, never paths or code.
 constexpr auto kContext = R"({
     "goal":"Build one character draft with two PRTS lines and two E/Q skills.",
@@ -130,9 +123,9 @@ void Append(Json& messages, const char* role, const Json& content) {
 }
 
 ContentAgentResult RunContentAgent(const std::string& goal, const std::string& taskId,
-                                  const ContentAgentHooks& hooks) {
+                                  const ContentAgentHooks& hooks, const ContentAgentConfig& config) {
     const auto start = Clock::now();
-    const auto deadline = start + kTaskTime;
+    const auto deadline = start + std::chrono::seconds(config.taskSeconds);
     unsigned turns = 0;
     const auto log = [&](Json event) {
         event["task_id"] = taskId;
@@ -145,28 +138,20 @@ ContentAgentResult RunContentAgent(const std::string& goal, const std::string& t
         return ContentAgentResult{status, turns};
     };
     const auto cancelled = [&] { return hooks.cancelled && hooks.cancelled(); };
-    log({{"event", "start"}, {"goal_bytes", goal.size()}, {"max_turns", kMaxTurns}});
+    log({{"event", "start"}, {"goal_bytes", goal.size()}, {"max_turns", config.maxTurns}});
     if (goal.empty() || goal.size() > 1200) return stop("invalid_goal");
 
-    Json messages = Json::array({{{"role", "system"}, {"content",
-        "你是游戏的 PRTS 创作 Agent。根据用户需求生成一份中文角色草稿。只输出一个 JSON 对象。"
-        "工具调用格式为 {\"tool\":\"工具名\",\"args\":{...}}。"
-        "read_creation_context 的 args 必须为空对象，先读取可用能力。"
-        "validate_draft 的 args 为 {\"draft\":{\"name\":\"...\",\"description\":\"...\",\"motion\":\"ranged\","
-        "\"motion_strength\":1,\"prts\":{\"wave\":\"...\",\"clear\":\"...\"},\"skills\":["
-        "{\"name\":\"...\",\"description\":\"...\",\"type\":\"projectile\",\"cooldown\":8,\"amount\":2,\"count\":3},第二项]}}。"
-        "每个技能描述应简洁，与效果参数一致。工具结果会在后续消息中返回。"
-        "有错误就修正。验证成功后输出 {\"finish\":\"工具返回的 candidate_id\"}，由玩家预览并决定是否保存。"}}});
+    Json messages = Json::array({{{"role", "system"}, {"content", config.systemPrompt}}});
     Append(messages, "user", {{"goal", goal}});
 
     bool contextRead = false;
     unsigned errors = 0;
     std::string candidateId;
     Json package;
-    while (turns < kMaxTurns) {
+    while (turns < static_cast<unsigned>(config.maxTurns)) {
         if (cancelled()) return stop("cancelled");
         if (Clock::now() >= deadline) return stop("timed_out");
-        const auto modelDeadline = std::min(deadline, Clock::now() + kModelTime);
+        const auto modelDeadline = std::min(deadline, Clock::now() + std::chrono::seconds(config.modelSeconds));
         ++turns;
         log({{"event", "model_request"}});
         Json action;
@@ -181,13 +166,21 @@ ContentAgentResult RunContentAgent(const std::string& goal, const std::string& t
         if (Clock::now() >= modelDeadline) return stop("timed_out");
 
         const auto toolStart = Clock::now();
-        const auto toolDeadline = std::min(deadline, toolStart + kToolTime);
+        const auto toolDeadline = std::min(deadline, toolStart + std::chrono::seconds(config.toolSeconds));
         std::string tool = "invalid";
         Json result;
         bool accepted = false;
         bool finish = false;
+        std::string terminalStatus;
         try {
-            if (action.is_object() && action.contains("finish")) {
+            if (action.is_object() && (action.contains("clarify") || action.contains("unsupported"))) {
+                const auto field = action.contains("clarify") ? "clarify" : "unsupported";
+                Fields(action, {field}, "Expected one terminal feedback field");
+                const auto reason = ShortText(action.at(field), 600, "Feedback must have 1..600 UTF-8 bytes");
+                tool = field;
+                terminalStatus = action.contains("clarify") ? "needs_information" : "unsupported";
+                result = {{"ok", true}, {"message", reason}};
+            } else if (action.is_object() && action.contains("finish")) {
                 tool = "finish";
                 Fields(action, {"finish"}, "Invalid finish fields");
                 Check(!candidateId.empty() && action.at("finish") == candidateId, "Finish requires latest validated candidate_id");
@@ -224,14 +217,15 @@ ContentAgentResult RunContentAgent(const std::string& goal, const std::string& t
              {"duration_ms", std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - toolStart).count()}});
         if (cancelled()) return stop("cancelled");
         if (Clock::now() >= toolDeadline) return stop("timed_out");
-        if (errors > kMaxCorrections) return stop("correction_limit");
+        if (errors > static_cast<unsigned>(config.maxCorrections)) return stop("correction_limit");
+        if (!terminalStatus.empty()) return stop(terminalStatus);
         if (!finish) {
             Append(messages, "assistant", action);
             Append(messages, "user", {{"type", "tool_result"}, {"call_id", turns}, {"tool", tool}, {"result", result}});
             continue;
         }
 
-        const auto reviewDeadline = std::min(deadline, Clock::now() + kReviewTime);
+        const auto reviewDeadline = std::min(deadline, Clock::now() + std::chrono::seconds(config.reviewSeconds));
         log({{"event", "waiting_confirmation"}, {"candidate_id", candidateId}});
         const bool confirmed = hooks.confirm(package, reviewDeadline);
         if (cancelled()) return stop("cancelled");
