@@ -141,6 +141,30 @@ int main(int argc, char** argv) { try {
     Throws([&]{job.Start(settings,"test-key","abc");});
     job.Cancel(); {std::lock_guard lock(mutex);release=true;} gate.notify_all(); Wait(job);
     Require(job.Take(image,error) && image.empty() && !error.empty(),"Cancelled generation published a late image");
+    {
+        CharacterGenerationJob first, second;
+        const auto firstReleased=std::make_shared<std::atomic_bool>(false);
+        first.Start(settings,"test-key","first-reference",[firstReleased,officialResponse](const CharacterHttpRequest& r,const std::atomic_bool& cancelled) {
+            if (r.method=="POST") {
+                while (!firstReleased->load() && !cancelled.load())
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                return CharacterHttpResponse{200,officialResponse};
+            }
+            return CharacterHttpResponse{200,"first-image"};
+        });
+        second.Start(settings,"test-key","second-reference",[officialResponse](const CharacterHttpRequest& r,const std::atomic_bool&) {
+            return CharacterHttpResponse{200,r.method=="POST"?officialResponse:"second-image"};
+        });
+        Wait(second);
+        std::string secondImage, secondError;
+        const bool secondCorrect=second.Take(secondImage,secondError) && secondImage=="second-image" && secondError.empty();
+        const bool firstStillWaiting=first.Busy();
+        firstReleased->store(true);
+        Wait(first);
+        Require(secondCorrect && firstStillWaiting && first.Take(image,error) && image=="first-image" && error.empty(),
+                "Out-of-order tasks mixed results or references");
+        std::cout<<"Interleaved A/B jobs: B completed before A, isolated results passed\n";
+    }
     for(int type=0;type<3;++type) {
         auto c=MakeGeneratedCharacter("test_hero","测试角色",type);
         Require(c.skills.size()==2 && Character::FromJson(c.ToJson()).name=="测试角色","Combat template invalid");
