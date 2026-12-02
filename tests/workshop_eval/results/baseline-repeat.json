@@ -1,0 +1,1257 @@
+{
+  "revision": "284ac40e2c0290964e2120f98cc0cc4fd9dc81a3",
+  "summary": {
+    "total": 15,
+    "passed": 6,
+    "failed": 9,
+    "unrun": 0,
+    "rate": 0.4,
+    "mean_ms": 79.08008,
+    "measured": 15,
+    "steps": {
+      "A": 6,
+      "G": 15,
+      "D": 12
+    },
+    "live_requests": 0,
+    "cost_cny": 0
+  },
+  "rows": [
+    {
+      "id": "W03",
+      "task": "3d8cb70f25424cf5ba79736f0242d0ce",
+      "trial": 1,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "smart": true,
+        "fields": {
+          "name": "洛天依",
+          "appearance": "灰发，青绿色发饰，白色上衣。",
+          "combat": "caster"
+        }
+      },
+      "status": "pass",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 22.491,
+      "name": "洛天依",
+      "pass": true,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen3.8-max",
+          "ms": 1.0693,
+          "response": {
+            "choices": [
+              {
+                "message": {
+                  "content": "{\"appearance\":\"灰发，青绿色发饰，白色上衣。\",\"combat\":\"caster\",\"name\":\"洛天依\"}"
+                }
+              }
+            ]
+          },
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 1.5545,
+          "prompt_chars_utf8_bytes": 918,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 1.7113,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "W05",
+      "task": "f05d64e84dc74c29ae8e09e26df0aefd",
+      "trial": 1,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "smart": true,
+        "fields": {
+          "name": "天天天天天天天天天天天天天",
+          "appearance": "灰发，青绿色发饰，白色上衣。",
+          "combat": "caster"
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 28.0641,
+      "name": "天天天天天天天天天天天天天",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen3.8-max",
+          "ms": 0.9323,
+          "response": {
+            "choices": [
+              {
+                "message": {
+                  "content": "{\"appearance\":\"灰发，青绿色发饰，白色上衣。\",\"combat\":\"caster\",\"name\":\"天天天天天天天天天天天天天\"}"
+                }
+              }
+            ]
+          },
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 1.1176,
+          "prompt_chars_utf8_bytes": 918,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 1.2315,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "W16",
+      "task": "f87221e8a7534904959ce984ffab22e0",
+      "trial": 1,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": null
+                    },
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "G"
+      ],
+      "error": "百炼未返回有效图片；检查模型是否支持参考图编辑、内容审核与服务权限",
+      "fallback": false,
+      "image_matches": false,
+      "manual_review": null,
+      "ms": 12.3819,
+      "name": "",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 0.8336,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": null
+                      },
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        }
+      ]
+    },
+    {
+      "id": "W17",
+      "task": "07ec1b9fb5774fc3a678e06ffc4a4bc1",
+      "trial": 1,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "text": "说明"
+                    }
+                  ]
+                }
+              },
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "G"
+      ],
+      "error": "百炼未返回图片，请尝试其他描述",
+      "fallback": false,
+      "image_matches": false,
+      "manual_review": null,
+      "ms": 14.9154,
+      "name": "",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 0.7864,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "text": "说明"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        }
+      ]
+    },
+    {
+      "id": "W21",
+      "task": "024ed4d10bff40519d39e48941309285",
+      "trial": 1,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "downloads": [
+          503,
+          200
+        ]
+      },
+      "status": "pass",
+      "calls": [
+        "G",
+        "D",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 327.438,
+      "name": "",
+      "pass": true,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 1.1995,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 503,
+          "method": "GET",
+          "ms": 1.3328,
+          "response_bytes": 0,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 313.2691,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "task": "81917bf2ae8241d1949654b25f7136db",
+      "trial": 2,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "smart": true,
+        "fields": {
+          "name": "洛天依",
+          "appearance": "灰发，青绿色发饰，白色上衣。",
+          "combat": "caster"
+        }
+      },
+      "status": "pass",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 8.4927,
+      "name": "洛天依",
+      "pass": true,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen3.8-max",
+          "ms": 1.489,
+          "response": {
+            "choices": [
+              {
+                "message": {
+                  "content": "{\"appearance\":\"灰发，青绿色发饰，白色上衣。\",\"combat\":\"caster\",\"name\":\"洛天依\"}"
+                }
+              }
+            ]
+          },
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 1.7461,
+          "prompt_chars_utf8_bytes": 918,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 1.874,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "W05",
+      "task": "744b6a3f750247a580843f52c11dc267",
+      "trial": 2,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "smart": true,
+        "fields": {
+          "name": "天天天天天天天天天天天天天",
+          "appearance": "灰发，青绿色发饰，白色上衣。",
+          "combat": "caster"
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 1.212,
+      "name": "天天天天天天天天天天天天天",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen3.8-max",
+          "ms": 0.8342,
+          "response": {
+            "choices": [
+              {
+                "message": {
+                  "content": "{\"appearance\":\"灰发，青绿色发饰，白色上衣。\",\"combat\":\"caster\",\"name\":\"天天天天天天天天天天天天天\"}"
+                }
+              }
+            ]
+          },
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 1.026,
+          "prompt_chars_utf8_bytes": 918,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 1.1407,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "W16",
+      "task": "7b22078bb1d5430a8febf7a1a1d89a30",
+      "trial": 2,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": null
+                    },
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "G"
+      ],
+      "error": "百炼未返回有效图片；检查模型是否支持参考图编辑、内容审核与服务权限",
+      "fallback": false,
+      "image_matches": false,
+      "manual_review": null,
+      "ms": 15.9912,
+      "name": "",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 0.8661,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": null
+                      },
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        }
+      ]
+    },
+    {
+      "id": "W17",
+      "task": "f51b27d826a04195817750c48310b3aa",
+      "trial": 2,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "text": "说明"
+                    }
+                  ]
+                }
+              },
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "G"
+      ],
+      "error": "百炼未返回图片，请尝试其他描述",
+      "fallback": false,
+      "image_matches": false,
+      "manual_review": null,
+      "ms": 17.8539,
+      "name": "",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 0.7664,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "text": "说明"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        }
+      ]
+    },
+    {
+      "id": "W21",
+      "task": "fbb7946c8da94cfd9f08b50a1f949bc3",
+      "trial": 2,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "downloads": [
+          503,
+          200
+        ]
+      },
+      "status": "pass",
+      "calls": [
+        "G",
+        "D",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 333.5941,
+      "name": "",
+      "pass": true,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 1.1683,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 503,
+          "method": "GET",
+          "ms": 1.3246,
+          "response_bytes": 0,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 320.9504,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "task": "927355ed20ec4cb18070ee6788b63e89",
+      "trial": 3,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "smart": true,
+        "fields": {
+          "name": "洛天依",
+          "appearance": "灰发，青绿色发饰，白色上衣。",
+          "combat": "caster"
+        }
+      },
+      "status": "pass",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 13.7928,
+      "name": "洛天依",
+      "pass": true,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen3.8-max",
+          "ms": 1.1943,
+          "response": {
+            "choices": [
+              {
+                "message": {
+                  "content": "{\"appearance\":\"灰发，青绿色发饰，白色上衣。\",\"combat\":\"caster\",\"name\":\"洛天依\"}"
+                }
+              }
+            ]
+          },
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 1.381,
+          "prompt_chars_utf8_bytes": 918,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 1.4971,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "W05",
+      "task": "c5cfc9706c1b4ce8a977ff5335c63be2",
+      "trial": 3,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "smart": true,
+        "fields": {
+          "name": "天天天天天天天天天天天天天",
+          "appearance": "灰发，青绿色发饰，白色上衣。",
+          "combat": "caster"
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 8.6914,
+      "name": "天天天天天天天天天天天天天",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen3.8-max",
+          "ms": 0.7778,
+          "response": {
+            "choices": [
+              {
+                "message": {
+                  "content": "{\"appearance\":\"灰发，青绿色发饰，白色上衣。\",\"combat\":\"caster\",\"name\":\"天天天天天天天天天天天天天\"}"
+                }
+              }
+            ]
+          },
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 0.9617,
+          "prompt_chars_utf8_bytes": 918,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 1.0758,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "W16",
+      "task": "4b3fd55cecd348b0aa3ab827957f9e92",
+      "trial": 3,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": null
+                    },
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "G"
+      ],
+      "error": "百炼未返回有效图片；检查模型是否支持参考图编辑、内容审核与服务权限",
+      "fallback": false,
+      "image_matches": false,
+      "manual_review": null,
+      "ms": 25.7141,
+      "name": "",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 0.7372,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": null
+                      },
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        }
+      ]
+    },
+    {
+      "id": "W17",
+      "task": "646e0f62d73c41d184417a4f62499758",
+      "trial": 3,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "text": "说明"
+                    }
+                  ]
+                }
+              },
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": "fail",
+      "calls": [
+        "G"
+      ],
+      "error": "百炼未返回图片，请尝试其他描述",
+      "fallback": false,
+      "image_matches": false,
+      "manual_review": null,
+      "ms": 18.3295,
+      "name": "",
+      "pass": false,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 0.8905,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "text": "说明"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        }
+      ]
+    },
+    {
+      "id": "W21",
+      "task": "1264f017c62642d4b8312c583e72fa23",
+      "trial": 3,
+      "input": {
+        "generation": {
+          "output": {
+            "choices": [
+              {
+                "message": {
+                  "content": [
+                    {
+                      "image": "https://fixture.invalid/sprite.png"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "downloads": [
+          503,
+          200
+        ]
+      },
+      "status": "pass",
+      "calls": [
+        "G",
+        "D",
+        "D"
+      ],
+      "error": "",
+      "fallback": false,
+      "image_matches": true,
+      "manual_review": null,
+      "ms": 337.2391,
+      "name": "",
+      "pass": true,
+      "request_contract": true,
+      "trace": [
+        {
+          "http": 200,
+          "method": "POST",
+          "model": "qwen-image-2.0",
+          "ms": 0.7756,
+          "prompt_chars_utf8_bytes": 852,
+          "response": {
+            "output": {
+              "choices": [
+                {
+                  "message": {
+                    "content": [
+                      {
+                        "image": "https://fixture.invalid/sprite.png"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "http": 503,
+          "method": "GET",
+          "ms": 0.9064,
+          "response_bytes": 0,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        },
+        {
+          "http": 200,
+          "method": "GET",
+          "ms": 323.351,
+          "response_bytes": 274,
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    }
+  ]
+}

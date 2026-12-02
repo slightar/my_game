@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "apiHost": "https://dashscope.aliyuncs.com",
+  "model": "qwen-image-2.0",
+  "analysisModel": "qwen3.8-max",
+  "smart": true,
+  "instructions": ""
+}
