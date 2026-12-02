@@ -125,16 +125,35 @@ void CharacterGenerationSettings::Save(const std::filesystem::path& file) const 
         {"smart",smart},{"analysisModel",analysisModel}}.dump(2);
     out.flush(); if (!out) throw std::runtime_error("无法保存生成设置");
 }
-std::string CharacterGenerationRequest(const CharacterGenerationSettings& settings, const std::string& pngBytes) {
+std::string CharacterGenerationRequest(const CharacterGenerationSettings& settings, const std::string& pngBytes,
+                                       CharacterImageKind kind) {
     settings.Validate();
     if (pngBytes.empty() || pngBytes.size() > 10 * 1024 * 1024) throw std::runtime_error("参考图片必须小于 10 MiB");
-    const std::string prompt =
+    const std::string idlePrompt =
         "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。"
+        "以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，"
+        "鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。"
         "保留发型、发色、服装配色、标志性饰品和武器，只有一个人物，完整全身，约三头身。"
-        "身体侧向右方约三分之二，站立待机姿势，双脚完整且在同一水平线，武器靠近身体，"
+        "站立待机，双脚完整且在同一水平线，武器靠近身体。枪口、箭尖等攻击方向也朝画面右边缘。"
         "人物居中，四周留少量空白。清晰轮廓、细节简洁。背景必须是完全均匀的纯绿色RGB(0,255,0)，"
         "不要阴影、地面、文字、边框、渐变、棋盘格或多个动作，不要裁切头发、脚或武器。"
-        "用户补充的人物特征：" + settings.instructions;
+        "用于保留角色外观的补充人物特征：" + settings.instructions;
+    constexpr std::string_view walkPrompt =
+        "Draw a production 2D side-scroller walk-cycle sprite sheet of the same character from the idle reference. "
+        "Output exactly four full-body frames in a square 2×2 grid in reading order. Use equal-size quadrants, "
+        "each with one complete character and clear margins around hair, feet and equipment. "
+        "Keep the same head, hairstyle, face, outfit, body proportions, equipment and exact color of each accessory "
+        "in all four frames. The nose, gaze, torso and feet all face the viewer's right edge in every frame, "
+        "with part of the face visible. Keep the character the same size and the pelvis centered in each cell. "
+        "Use the same ground line for the supporting foot. Keep the held prop in the same hand. "
+        "Top left: near leg steps forward to heel contact, far leg extends behind. "
+        "Top right: weight over the near supporting leg, far knee bends and far foot lifts to pass. "
+        "Bottom left: far leg steps forward to heel contact, near leg extends behind. "
+        "Bottom right: weight over the far supporting leg, near knee bends and near foot lifts to pass. "
+        "Make the near and far legs distinguishable. Show four distinct, cyclic walking poses. "
+        "Keep the clean outline and shading of the reference. Use solid flat chroma green RGB(0,255,0) "
+        "inside, between and around all four poses. No text, labels, panel borders, ground shadows or cropped limbs.";
+    const std::string_view prompt = kind == CharacterImageKind::WalkCycle ? walkPrompt : std::string_view(idlePrompt);
     return Json{{"model", settings.model}, {"input", {{"messages", Json::array({
         {{"role", "user"}, {"content", Json::array({{{"image", "data:image/png;base64," + Base64(pngBytes)}}, {{"text", prompt}}})}}
     })}}}, {"parameters", {{"n", 1}, {"size", "1024*1024"}, {"watermark", false}, {"prompt_extend", false}}}}.dump();
@@ -159,13 +178,13 @@ std::string CharacterGenerationImageUrl(const CharacterHttpResponse& response) {
 Character MakeGeneratedCharacter(const std::string& id, const std::string& name, int type) {
     if (type < 0 || type > 2) throw std::runtime_error("Unknown combat template");
     Character c; c.id = id; c.name = name; c.description = "由参考图创建的自定义角色";
-    c.stats.health = 5; c.assets.height = 112;
+    c.stats.health = 100; c.assets.height = 112;
     c.assets.motionTemplate = type == 0 ? "melee" : type == 1 ? "ranged" : "caster";
     c.attack.type = type == 0 ? EffectType::Melee : EffectType::Projectile;
     c.attack.amount = type == 0 ? 2 : 1; c.attack.range = 120;
     c.attack.damageType = type == 2 ? DamageType::Arts : DamageType::Physical;
-    CharacterSkill heal; heal.name = "恢复"; heal.description = "恢复两点生命"; heal.cooldown = 12;
-    SkillEffect healing; healing.type = EffectType::Heal; healing.amount = 2; heal.effects.push_back(healing);
+    CharacterSkill heal; heal.name = "恢复"; heal.description = "恢复40%生命"; heal.cooldown = 12;
+    SkillEffect healing; healing.type = EffectType::Heal; healing.amount = 40; heal.effects.push_back(healing);
     c.skills.push_back(heal);
     CharacterSkill strike; strike.name = type == 0 ? "剑雨" : "散射"; strike.cooldown = 8;
     SkillEffect effect; effect.type = type == 0 ? EffectType::Rain : EffectType::Projectile;
@@ -204,20 +223,21 @@ CharacterAnalysis ParseCharacterAnalysis(const CharacterHttpResponse& response) 
 }
 
 void CharacterGenerationJob::Start(CharacterGenerationSettings settings, std::string key, std::string pngBytes,
-                                   CharacterHttpTransport transport) {
+                                   CharacterHttpTransport transport, CharacterImageKind kind) {
     if (Busy()) throw std::runtime_error("上一个请求尚未结束");
     settings.Normalize();
     settings.Validate();
     if (key.empty() || key.size() > 4096 || key.find_first_of("\r\n") != std::string::npos)
         throw std::runtime_error("请填写有效的百炼 API Key");
-    CharacterGenerationRequest(settings, pngBytes); // Validate before launching a worker.
+    CharacterGenerationRequest(settings, pngBytes, kind); // Validate before launching a worker.
     auto state = std::make_shared<State>(); state_ = state;
     // Detached intentionally: HTTP is bounded by timeouts, and closing the game must
     // not wait for a cloud inference. Captures own everything until the request ends.
-    std::thread([state, settings = std::move(settings), key = std::move(key), pngBytes = std::move(pngBytes), transport = std::move(transport)]() mutable {
+    std::thread([state, settings = std::move(settings), key = std::move(key), pngBytes = std::move(pngBytes),
+                 transport = std::move(transport), kind]() mutable {
         try {
             if(state->cancelled)throw std::runtime_error("Cancelled");
-            if(settings.smart) {
+            if (settings.smart && kind == CharacterImageKind::Idle) {
                 state->stage=1;
                 CharacterHttpResponse analysis;
                 try {
@@ -241,7 +261,7 @@ void CharacterGenerationJob::Start(CharacterGenerationSettings settings, std::st
             }
             if(state->cancelled)throw std::runtime_error("Cancelled");
             state->stage=2;
-            const auto body=CharacterGenerationRequest(settings,pngBytes);
+            const auto body=CharacterGenerationRequest(settings,pngBytes,kind);
             const auto response = transport({settings.apiHost + "/api/v1/services/aigc/multimodal-generation/generation",
                 "POST", key, body, 2 * 1024 * 1024}, state->cancelled);
             if (!state->cancelled) {

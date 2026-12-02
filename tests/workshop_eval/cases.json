@@ -1,0 +1,786 @@
+{
+  "W01": {
+    "category": "正常",
+    "title": "待机小人",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D"
+      ],
+      "image": true
+    },
+    "rule": "提交一次生图，收到原样图片"
+  },
+  "W02": {
+    "category": "正常",
+    "title": "四帧走路",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "walk": true
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D"
+      ],
+      "image": true
+    },
+    "rule": "走路指令含四帧约束，跳过分析"
+  },
+  "W03": {
+    "category": "正常",
+    "title": "智能识别",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "洛天依",
+        "appearance": "灰发，青绿色发饰，白色上衣。",
+        "combat": "caster"
+      }
+    },
+    "expect": {
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "image": true,
+      "name": "洛天依"
+    },
+    "rule": "采用分析名称并完成下载"
+  },
+  "W04": {
+    "category": "边界",
+    "title": "名称与外观恰好到上限",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "天天天天天天天天天天天天",
+        "appearance": "青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青",
+        "combat": "caster"
+      }
+    },
+    "expect": {
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "image": true,
+      "name": "天天天天天天天天天天天天"
+    },
+    "rule": "12 字名称、180 字外观均可采用"
+  },
+  "W05": {
+    "category": "异常",
+    "title": "十三字角色名",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "天天天天天天天天天天天天天",
+        "appearance": "灰发，青绿色发饰，白色上衣。",
+        "combat": "caster"
+      }
+    },
+    "expect": {
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "image": true,
+      "fallback": true
+    },
+    "rule": "超过 12 字时放弃分析建议，继续生图"
+  },
+  "W06": {
+    "category": "异常",
+    "title": "一百八十一字外观",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "洛天依",
+        "appearance": "青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青青",
+        "combat": "caster"
+      }
+    },
+    "expect": {
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "image": true,
+      "fallback": true
+    },
+    "rule": "超过 180 字时放弃分析建议，继续生图"
+  },
+  "W07": {
+    "category": "异常",
+    "title": "空白角色名",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "   ",
+        "appearance": "灰发，青绿色发饰，白色上衣。",
+        "combat": "caster"
+      }
+    },
+    "expect": {
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "image": true,
+      "fallback": true
+    },
+    "rule": "无可见名称时放弃分析建议，继续生图"
+  },
+  "W08": {
+    "category": "异常",
+    "title": "多行外观",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "洛天依",
+        "appearance": "灰发\n青衣",
+        "combat": "caster"
+      }
+    },
+    "expect": {
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "image": true,
+      "fallback": true
+    },
+    "rule": "描述跨行时放弃分析建议，继续生图"
+  },
+  "W09": {
+    "category": "异常",
+    "title": "未知战斗类型",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "洛天依",
+        "appearance": "灰发，青绿色发饰，白色上衣。",
+        "combat": "singer"
+      }
+    },
+    "expect": {
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "image": true,
+      "fallback": true
+    },
+    "rule": "职业无效时放弃分析建议，继续生图"
+  },
+  "W10": {
+    "category": "异常",
+    "title": "分析模型不可用",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "洛天依",
+        "appearance": "灰发，青绿色发饰，白色上衣。",
+        "combat": "caster"
+      },
+      "analysis_status": 404
+    },
+    "expect": {
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "image": true,
+      "fallback": true
+    },
+    "rule": "跳过分析，下载结果"
+  },
+  "W11": {
+    "category": "异常",
+    "title": "密钥无效",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "smart": true,
+      "fields": {
+        "name": "洛天依",
+        "appearance": "灰发，青绿色发饰，白色上衣。",
+        "combat": "caster"
+      },
+      "analysis_status": 401
+    },
+    "expect": {
+      "calls": [
+        "A"
+      ],
+      "image": false,
+      "error_contains": "密钥"
+    },
+    "rule": "停止生图并提示检查密钥"
+  },
+  "W12": {
+    "category": "异常",
+    "title": "免费额度用尽",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "code": "AllocationQuota.FreeTierOnly"
+      },
+      "generation_status": 403
+    },
+    "expect": {
+      "calls": [
+        "G"
+      ],
+      "image": false,
+      "error_contains": "免费额度"
+    },
+    "rule": "明确提示额度用尽"
+  },
+  "W13": {
+    "category": "异常",
+    "title": "未选参考图",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "empty": true
+    },
+    "expect": {
+      "calls": [],
+      "image": false,
+      "error_contains": "参考图片"
+    },
+    "rule": "调用前拦截"
+  },
+  "W14": {
+    "category": "异常",
+    "title": "误选聊天模型",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "model": "qwen-chat"
+    },
+    "expect": {
+      "calls": [],
+      "image": false,
+      "error_contains": "图像模型"
+    },
+    "rule": "调用前提示模型不适用"
+  },
+  "W15": {
+    "category": "边界",
+    "title": "先文字后图片",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "text": "ok"
+                  },
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D"
+      ],
+      "image": true
+    },
+    "rule": "忽略说明文字，下载有效图片"
+  },
+  "W16": {
+    "category": "边界",
+    "title": "空图片字段后有有效图",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": null
+                  },
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D"
+      ],
+      "image": true
+    },
+    "rule": "跳过空字段，保留同组有效图片"
+  },
+  "W17": {
+    "category": "边界",
+    "title": "第二条候选有图",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "text": "说明"
+                  }
+                ]
+              }
+            },
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D"
+      ],
+      "image": true
+    },
+    "rule": "按顺序找到第二组有效图片"
+  },
+  "W18": {
+    "category": "边界",
+    "title": "缺失消息后有图",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {},
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D"
+      ],
+      "image": true
+    },
+    "rule": "忽略缺失消息，继续寻找"
+  },
+  "W19": {
+    "category": "异常",
+    "title": "返回纯文字",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "text": "no image"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "calls": [
+        "G"
+      ],
+      "image": false,
+      "error_contains": "图片"
+    },
+    "rule": "提示缺少图片，停止下载"
+  },
+  "W20": {
+    "category": "异常",
+    "title": "图片链接不可用",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "http://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "calls": [
+        "G"
+      ],
+      "image": false,
+      "error_contains": "图片"
+    },
+    "rule": "拒绝无效链接"
+  },
+  "W21": {
+    "category": "边界",
+    "title": "下载暂时失败",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "downloads": [
+        503,
+        200
+      ]
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D",
+        "D"
+      ],
+      "image": true
+    },
+    "rule": "只重试下载一次，生图仍为一次"
+  },
+  "W22": {
+    "category": "异常",
+    "title": "下载持续失败",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "downloads": [
+        503,
+        503,
+        503
+      ]
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D",
+        "D",
+        "D"
+      ],
+      "image": false,
+      "error_contains": "503"
+    },
+    "rule": "三次下载后给出状态码"
+  },
+  "W23": {
+    "category": "异常",
+    "title": "图片已失效",
+    "precondition": "独立工坊任务；使用固定 PNG 和回放传输",
+    "input": {
+      "generation": {
+        "output": {
+          "choices": [
+            {
+              "message": {
+                "content": [
+                  {
+                    "image": "https://fixture.invalid/sprite.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "downloads": [
+        403
+      ]
+    },
+    "expect": {
+      "calls": [
+        "G",
+        "D"
+      ],
+      "image": false,
+      "error_contains": "403"
+    },
+    "rule": "停止下载，提示 403"
+  }
+}

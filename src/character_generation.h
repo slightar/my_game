@@ -32,7 +32,9 @@ struct CharacterHttpResponse { int status = 0; std::string body; };
 using CharacterHttpTransport = std::function<CharacterHttpResponse(const CharacterHttpRequest&, const std::atomic_bool&)>;
 CharacterHttpResponse SendCharacterHttp(const CharacterHttpRequest&, const std::atomic_bool& cancelled);
 
-std::string CharacterGenerationRequest(const CharacterGenerationSettings&, const std::string& pngBytes);
+enum class CharacterImageKind { Idle, WalkCycle };
+std::string CharacterGenerationRequest(const CharacterGenerationSettings&, const std::string& pngBytes,
+                                       CharacterImageKind kind = CharacterImageKind::Idle);
 std::string CharacterGenerationImageUrl(const CharacterHttpResponse&);
 std::string CharacterAnalysisRequest(const CharacterGenerationSettings&, const std::string& pngBytes);
 CharacterAnalysis ParseCharacterAnalysis(const CharacterHttpResponse&);
@@ -45,7 +47,7 @@ class CharacterGenerationJob {
 public:
     ~CharacterGenerationJob() { Cancel(); }
     void Start(CharacterGenerationSettings settings, std::string key, std::string pngBytes,
-               CharacterHttpTransport transport = SendCharacterHttp);
+               CharacterHttpTransport transport = SendCharacterHttp, CharacterImageKind kind = CharacterImageKind::Idle);
     void Cancel();
     bool Busy() const;
     bool Take(std::string& imageBytes, std::string& error, CharacterAnalysis* analysis = nullptr);
