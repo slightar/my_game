@@ -181,10 +181,16 @@ std::string CharacterGenerationImageUrl(const CharacterHttpResponse& response) {
         const auto j = Json::parse(response.body);
         if (j.contains("code") && !j.at("code").is_null() && j.at("code") != "")
             throw std::runtime_error("API returned an error");
-        const auto& choice = j.at("output").at("choices").at(0);
-        for (const auto& part : choice.at("message").at("content")) {
-            if (part.contains("image")) {
-                const auto url = part.at("image").get<std::string>();
+        const auto& choices = j.at("output").at("choices").get_ref<const Json::array_t&>();
+        for (const auto& choice : choices) {
+            const auto message = choice.find("message");
+            if (message == choice.end()) continue;
+            const auto content = message->find("content");
+            if (content == message->end() || !content->is_array()) continue;
+            for (const auto& part : *content) {
+                const auto image = part.find("image");
+                if (image == part.end() || !image->is_string()) continue;
+                const auto& url = image->get_ref<const std::string&>();
                 if (IsCharacterImageUrl(url)) return url;
             }
         }
