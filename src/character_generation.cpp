@@ -1,4 +1,5 @@
 #include "character_generation.h"
+#include <raylib.h>
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <fstream>
@@ -10,6 +11,22 @@
 
 using Json = nlohmann::json;
 namespace {
+bool ValidAnalysisLine(const std::string& line, std::size_t limit) {
+    bool visible = false;
+    std::size_t count = 0;
+    for (std::size_t pos = 0; pos < line.size();) {
+        int bytes = 0;
+        const int ch = GetCodepointNext(line.c_str() + pos, &bytes);
+        if (ch < 0x20 || (ch >= 0x7f && ch <= 0x9f) || ch == 0x2028 || ch == 0x2029 ||
+            ++count > limit) return false;
+        const bool space = ch == 0x20 || ch == 0xa0 || ch == 0x1680 || (ch >= 0x2000 && ch <= 0x200a) ||
+                           ch == 0x202f || ch == 0x205f || ch == 0x3000;
+        visible |= !space;
+        pos += bytes;
+    }
+    return visible;
+}
+
 std::string Base64(const std::string& bytes) {
     static constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string out; out.reserve((bytes.size() + 2) / 3 * 4);
@@ -216,8 +233,8 @@ CharacterAnalysis ParseCharacterAnalysis(const CharacterHttpResponse& response) 
         result.name=j.at("name").get<std::string>();result.appearance=j.at("appearance").get<std::string>();
         const auto combat=j.at("combat").get<std::string>();
         result.combat=combat=="melee"?0:combat=="ranged"?1:combat=="caster"?2:-1;
-        if(result.name.empty()||result.name.size()>72||result.appearance.empty()||result.appearance.size()>900||result.combat<0||
-           result.name.find_first_of("\r\n\t")!=std::string::npos)throw std::runtime_error("schema");
+        if (!ValidAnalysisLine(result.name, 12) || !ValidAnalysisLine(result.appearance, 180) || result.combat < 0)
+            throw std::runtime_error("schema");
         return result;
     } catch(...) {throw std::runtime_error("图片分析结果无效");}
 }
