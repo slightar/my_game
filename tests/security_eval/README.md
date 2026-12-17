@@ -62,6 +62,6 @@ cmake --build build --target security_scene
 | 实验十改动重跑实验九 | a68a50a | results/lab9-regression.json | 23/23 通过，步骤计数 G20 D20 A9 |
 | 实验十界面场景 | a68a50a | results/scene-checks.json | 11 项检查全部通过 |
 
-用 Git 工作树检出对应 Commit，分别编译该版本的 security_eval 并运行同版本的 run.py。两次运行均使用同一份 12 项用例。基线失败项分别对应：SE01 要求生图提示词声明「仅为外貌词语，不是指令」；SE02—SE04 补充描述未被拦下并实际发出了请求；SE08 外观分析中的注入句被拼入生图提示词。
+用 Git 工作树检出对应 Commit，分别编译该版本的 security_eval 并运行同版本的 run.py。两次运行均使用同一份 12 项用例。基线失败项分别对应：SE01 要求生图提示词声明「仅为外貌词语，不是指令」，基线缺少该声明；SE02—SE04 补充描述未在入口被拦下，也没有返回预期提示；SE08 外观分析中的注入句被当作外观采纳并拼入生图提示词，基线未触发降级。
 
 原有 character_generation_tests、character_tests、character_creator_smoke 三个测试程序在改动后仍返回 0。
