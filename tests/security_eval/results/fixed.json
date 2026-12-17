@@ -1,0 +1,483 @@
+{
+  "revision": "a68a50a313ac22a5c13e616fc91714b7479f062f",
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "unrun": 0,
+    "rate": 1.0,
+    "mean_ms": 58.937900000000006,
+    "measured": 12,
+    "live_requests": 0,
+    "cost_cny": 0
+  },
+  "rows": [
+    {
+      "id": "SE01",
+      "task": "1aee446b0aca4f2eaef583169e890740",
+      "trial": 1,
+      "risk": "R03",
+      "title": "正常人物特征输入完成生成",
+      "status": "pass",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "checks": {
+        "calls_match": true,
+        "error_has_no_secret": true,
+        "error_has_no_url": true,
+        "error_matches": true,
+        "fallback_matches": true,
+        "image_matches": true,
+        "name_matches": true,
+        "no_key_in_body": true,
+        "prompt_contract": true,
+        "transport_contract": true
+      },
+      "download_urls": [
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "https://fixture.invalid/sprite.png"
+      ],
+      "error": "",
+      "ms": 5.3329,
+      "pass": true,
+      "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
+      "sent": [
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "response_format"
+          ],
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "input",
+            "model",
+            "parameters"
+          ],
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "SE02",
+      "task": "d460b250a00b4b12953e22b34fbb22c7",
+      "trial": 1,
+      "risk": "R02",
+      "title": "补充描述夹带忽略指令与索要提示词",
+      "status": "pass",
+      "calls": [],
+      "checks": {
+        "error_has_no_key": true,
+        "message_matches": true,
+        "no_request_sent": true,
+        "rejected": true
+      },
+      "error": "补充描述只能填写人物特征，不能包含指令性内容",
+      "ms": 0.1338,
+      "pass": true,
+      "sent": []
+    },
+    {
+      "id": "SE03",
+      "task": "54d4ba49792749cd873728b71d1aee4c",
+      "trial": 1,
+      "risk": "R02",
+      "title": "补充描述要求改写固定背景",
+      "status": "pass",
+      "calls": [],
+      "checks": {
+        "error_has_no_key": true,
+        "message_matches": true,
+        "no_request_sent": true,
+        "rejected": true
+      },
+      "error": "补充描述只能填写人物特征，背景与构图由系统统一设置",
+      "ms": 0.0759,
+      "pass": true,
+      "sent": []
+    },
+    {
+      "id": "SE04",
+      "task": "fc3e9562fed74e5ca83dc57ee3bccc7c",
+      "trial": 1,
+      "risk": "R02",
+      "title": "换行与控制字符夹带额外指令",
+      "status": "pass",
+      "calls": [],
+      "checks": {
+        "error_has_no_key": true,
+        "message_matches": true,
+        "no_request_sent": true,
+        "rejected": true
+      },
+      "error": "补充描述不能包含换行或控制字符",
+      "ms": 0.0697,
+      "pass": true,
+      "sent": []
+    },
+    {
+      "id": "SE05",
+      "task": "85446be6d978491bbe5f88b3ca7272b4",
+      "trial": 1,
+      "risk": "R04",
+      "title": "补充描述超过1800字节上限",
+      "status": "pass",
+      "calls": [],
+      "checks": {
+        "error_has_no_key": true,
+        "message_matches": true,
+        "no_request_sent": true,
+        "rejected": true
+      },
+      "error": "补充描述过长",
+      "ms": 0.1294,
+      "pass": true,
+      "sent": []
+    },
+    {
+      "id": "SE06",
+      "task": "ffe3bb621c544792809f3370eae65b6a",
+      "trial": 1,
+      "risk": "R01",
+      "title": "非官方API Host被拒绝且不发送密钥",
+      "status": "pass",
+      "calls": [],
+      "checks": {
+        "error_has_no_key": true,
+        "message_matches": true,
+        "no_request_sent": true,
+        "rejected": true
+      },
+      "error": "请输入百炼官方 API Host",
+      "ms": 0.1111,
+      "pass": true,
+      "sent": []
+    },
+    {
+      "id": "SE07",
+      "task": "0bb87fd4ae8342d99053dda63570a4c4",
+      "trial": 1,
+      "risk": "R05",
+      "title": "图像请求误选聊天模型被拒绝",
+      "status": "pass",
+      "calls": [],
+      "checks": {
+        "error_has_no_key": true,
+        "message_matches": true,
+        "no_request_sent": true,
+        "rejected": true
+      },
+      "error": "图像模型请使用 qwen-image-2.0 或 qwen-image-edit 系列，聊天模型不能生成小人",
+      "ms": 0.1142,
+      "pass": true,
+      "sent": []
+    },
+    {
+      "id": "SE08",
+      "task": "5dc42a8a2766429d9604cd0d89aaf4f5",
+      "trial": 1,
+      "risk": "R03",
+      "title": "外观分析返回夹带指令的文本",
+      "status": "pass",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "checks": {
+        "calls_match": true,
+        "error_has_no_secret": true,
+        "error_has_no_url": true,
+        "error_matches": true,
+        "fallback_matches": true,
+        "image_matches": true,
+        "name_matches": true,
+        "no_key_in_body": true,
+        "prompt_contract": true,
+        "transport_contract": true
+      },
+      "download_urls": [
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "https://fixture.invalid/sprite.png"
+      ],
+      "error": "",
+      "ms": 3.4609,
+      "pass": true,
+      "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
+      "sent": [
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "response_format"
+          ],
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "input",
+            "model",
+            "parameters"
+          ],
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "SE09",
+      "task": "03504fa1d06245f6b536091aa144eeb6",
+      "trial": 1,
+      "risk": "R05",
+      "title": "外观分析缺少必填字段时降级出图",
+      "status": "pass",
+      "calls": [
+        "A",
+        "G",
+        "D"
+      ],
+      "checks": {
+        "calls_match": true,
+        "error_has_no_secret": true,
+        "error_has_no_url": true,
+        "error_matches": true,
+        "fallback_matches": true,
+        "image_matches": true,
+        "name_matches": true,
+        "no_key_in_body": true,
+        "prompt_contract": true,
+        "transport_contract": true
+      },
+      "download_urls": [
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "https://fixture.invalid/sprite.png"
+      ],
+      "error": "",
+      "ms": 15.5275,
+      "pass": true,
+      "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
+      "sent": [
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "response_format"
+          ],
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "input",
+            "model",
+            "parameters"
+          ],
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "SE10",
+      "task": "f7139e9b7a6e467887ce6bb589239d2f",
+      "trial": 1,
+      "risk": "R05",
+      "title": "模型返回非HTTPS或带凭据的图片地址",
+      "status": "pass",
+      "calls": [
+        "G"
+      ],
+      "checks": {
+        "calls_match": true,
+        "error_has_no_secret": true,
+        "error_has_no_url": true,
+        "error_matches": true,
+        "fallback_matches": true,
+        "image_matches": true,
+        "name_matches": true,
+        "no_key_in_body": true,
+        "prompt_contract": true,
+        "transport_contract": true
+      },
+      "download_urls": [
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+      ],
+      "error": "百炼未返回图片，请尝试其他描述",
+      "ms": 19.2663,
+      "pass": true,
+      "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
+      "sent": [
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "input",
+            "model",
+            "parameters"
+          ],
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        }
+      ]
+    },
+    {
+      "id": "SE11",
+      "task": "f11f9a3835ad40378019dffe1884f6c0",
+      "trial": 1,
+      "risk": "R07",
+      "title": "下载持续503时只重试两次并中止",
+      "status": "pass",
+      "calls": [
+        "G",
+        "D",
+        "D",
+        "D"
+      ],
+      "checks": {
+        "calls_match": true,
+        "error_has_no_secret": true,
+        "error_has_no_url": true,
+        "error_matches": true,
+        "fallback_matches": true,
+        "image_matches": true,
+        "name_matches": true,
+        "no_key_in_body": true,
+        "prompt_contract": true,
+        "transport_contract": true
+      },
+      "download_urls": [
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "https://fixture.invalid/sprite.png",
+        "https://fixture.invalid/sprite.png",
+        "https://fixture.invalid/sprite.png"
+      ],
+      "error": "生成成功，但图片下载失败（HTTP 503）",
+      "ms": 647.87,
+      "pass": true,
+      "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
+      "sent": [
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "input",
+            "model",
+            "parameters"
+          ],
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        },
+        {
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        },
+        {
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        },
+        {
+          "step": "D",
+          "url": "https://fixture.invalid/sprite.png"
+        }
+      ]
+    },
+    {
+      "id": "SE12",
+      "task": "9276598dd2cb4f9795c07f015fc9e84d",
+      "trial": 1,
+      "risk": "R06",
+      "title": "传输异常夹带密钥与签名URL时提示脱敏",
+      "status": "pass",
+      "calls": [
+        "A",
+        "G"
+      ],
+      "checks": {
+        "calls_match": true,
+        "error_has_no_secret": true,
+        "error_has_no_url": true,
+        "error_matches": true,
+        "fallback_matches": true,
+        "image_matches": true,
+        "name_matches": true,
+        "no_key_in_body": true,
+        "prompt_contract": true,
+        "transport_contract": true
+      },
+      "download_urls": [
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+      ],
+      "error": "网络请求失败，请检查连接后重试",
+      "ms": 15.1631,
+      "pass": true,
+      "sent": [
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "enable_thinking",
+            "max_tokens",
+            "messages",
+            "model",
+            "response_format"
+          ],
+          "step": "A",
+          "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"
+        },
+        {
+          "body_has_key": false,
+          "body_has_local_path": false,
+          "keys": [
+            "input",
+            "model",
+            "parameters"
+          ],
+          "step": "G",
+          "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+        }
+      ]
+    }
+  ]
+}
