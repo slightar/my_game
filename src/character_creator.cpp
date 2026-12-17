@@ -46,6 +46,23 @@ void Write(const std::filesystem::path& file, const std::string& data) {
     std::ofstream out(file, std::ios::binary | std::ios::trunc); out.write(data.data(), static_cast<std::streamsize>(data.size()));
     out.flush(); if (!out) throw std::runtime_error("无法写入角色素材，请检查目录权限");
 }
+void RemoveDraft(const std::filesystem::path& stagingFile) {
+    if (stagingFile.empty()) return;
+    std::error_code ignored;
+    std::filesystem::remove_all(stagingFile.parent_path(), ignored);
+}
+void SweepOldDrafts(const std::filesystem::path& directory) {
+    std::error_code ignored;
+    if (!std::filesystem::is_directory(directory, ignored)) return;
+    const auto now = std::filesystem::file_time_type::clock::now();
+    for (const auto& entry : std::filesystem::directory_iterator(directory, ignored)) {
+        std::error_code error;
+        if (!entry.is_directory(error)) continue;
+        const auto written = std::filesystem::last_write_time(entry.path(), error);
+        if (error || now - written <= std::chrono::hours(24)) continue;
+        std::filesystem::remove_all(entry.path(), error);
+    }
+}
 void Checker(Rectangle r) {
     for (int y = 0; y < r.height; y += 16) for (int x = 0; x < r.width; x += 16)
         DrawRectangleRec({r.x+x, r.y+y, std::min(16.0F,r.width-x), std::min(16.0F,r.height-y)},
@@ -59,6 +76,7 @@ CharacterCreator::CharacterCreator(std::filesystem::path appDirectory) : app_(st
     try {key_=LoadCharacterApiKey(app_/"save"/"character_api.local.json");localKey_=!key_.empty();}
     catch(const std::exception& e){status_=e.what();}
     stagingFile_ = app_/"save"/"character-drafts"/Token()/"character.json";
+    SweepOldDrafts(stagingFile_.parent_path().parent_path());
 }
 CharacterCreator::~CharacterCreator() {
     job_.Cancel();
@@ -67,6 +85,7 @@ CharacterCreator::~CharacterCreator() {
     if (referenceTexture_.id) UnloadTexture(referenceTexture_);
     if (active_) SetCharacterTextInput(false);
     std::fill(key_.begin(), key_.end(), '\0');
+    RemoveDraft(stagingFile_);
 }
 void CharacterCreator::Open(CharacterArt& art) {
     active_ = true; focus_ = -1;
@@ -137,6 +156,7 @@ void CharacterCreator::Save() {
     Write(stagingFile_, c.ToJson());
     LocalCharacterRepository repository(app_/"characters");
     repository.Import(stagingFile_); // Repository validates and atomically commits the complete asset set.
+    RemoveDraft(stagingFile_);
     status_ = "角色已保存，可在角色编队中选择出战"; Close();
 }
 
