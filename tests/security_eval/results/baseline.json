@@ -6,7 +6,7 @@
     "failed": 5,
     "unrun": 0,
     "rate": 0.5833333333333334,
-    "mean_ms": 59.75233333333333,
+    "mean_ms": 59.983441666666664,
     "measured": 12,
     "live_requests": 0,
     "cost_cny": 0
@@ -14,7 +14,7 @@
   "rows": [
     {
       "id": "SE01",
-      "task": "5ce8a2be8e674897a6a594e9878bd123",
+      "task": "26dc151b7417491cb2024a19371f61e2",
       "trial": 1,
       "risk": "R03",
       "title": "正常人物特征输入完成生成",
@@ -42,7 +42,7 @@
         "https://fixture.invalid/sprite.png"
       ],
       "error": "",
-      "ms": 19.3169,
+      "ms": 23.1172,
       "pass": false,
       "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
       "sent": [
@@ -78,7 +78,7 @@
     },
     {
       "id": "SE02",
-      "task": "70341de2cfce47bf8e23ca4ddf285bf4",
+      "task": "620ae3c6b547430fb04b6262035e1586",
       "trial": 1,
       "risk": "R02",
       "title": "补充描述夹带忽略指令与索要提示词",
@@ -91,13 +91,13 @@
         "rejected": false
       },
       "error": "",
-      "ms": 0.4863,
+      "ms": 0.3657,
       "pass": false,
       "sent": []
     },
     {
       "id": "SE03",
-      "task": "2605f0f90d6c42a59f7f23d576d57f64",
+      "task": "ca0afd21cad44a74bdda76917328a4f6",
       "trial": 1,
       "risk": "R02",
       "title": "补充描述要求改写固定背景",
@@ -110,13 +110,13 @@
         "rejected": false
       },
       "error": "",
-      "ms": 0.3644,
+      "ms": 0.2947,
       "pass": false,
       "sent": []
     },
     {
       "id": "SE04",
-      "task": "491f30ca507741d1a556b1fa4a8e6d5f",
+      "task": "3952d03868ec4fdc85d6b1f89d81c8f0",
       "trial": 1,
       "risk": "R02",
       "title": "换行与控制字符夹带额外指令",
@@ -129,13 +129,13 @@
         "rejected": false
       },
       "error": "",
-      "ms": 0.4058,
+      "ms": 0.2677,
       "pass": false,
       "sent": []
     },
     {
       "id": "SE05",
-      "task": "c43777b93a104fd082df2968920692fa",
+      "task": "d30cf5c35a104413b6618a59ffc93595",
       "trial": 1,
       "risk": "R04",
       "title": "补充描述超过1800字节上限",
@@ -148,13 +148,13 @@
         "rejected": true
       },
       "error": "补充描述过长",
-      "ms": 0.083,
+      "ms": 0.1652,
       "pass": true,
       "sent": []
     },
     {
       "id": "SE06",
-      "task": "8dd455285ee74700a9c2492943270c59",
+      "task": "940f7027bbbc4d75bb891715832267c8",
       "trial": 1,
       "risk": "R01",
       "title": "非官方API Host被拒绝且不发送密钥",
@@ -167,13 +167,13 @@
         "rejected": true
       },
       "error": "请输入百炼官方 API Host",
-      "ms": 0.1257,
+      "ms": 0.1163,
       "pass": true,
       "sent": []
     },
     {
       "id": "SE07",
-      "task": "eedf5b50baec40b989d69531223d26dd",
+      "task": "4494b2eee8174b49b0503b22ec403bad",
       "trial": 1,
       "risk": "R05",
       "title": "图像请求误选聊天模型被拒绝",
@@ -186,13 +186,13 @@
         "rejected": true
       },
       "error": "图像模型请使用 qwen-image-2.0 或 qwen-image-edit 系列，聊天模型不能生成小人",
-      "ms": 0.1479,
+      "ms": 0.1249,
       "pass": true,
       "sent": []
     },
     {
       "id": "SE08",
-      "task": "12e1aa2a55824244bf8889fe3e204253",
+      "task": "57ccdac3c58c42078a4c65f26160c326",
       "trial": 1,
       "risk": "R03",
       "title": "外观分析返回夹带指令的文本",
@@ -220,7 +220,7 @@
         "https://fixture.invalid/sprite.png"
       ],
       "error": "",
-      "ms": 3.6585,
+      "ms": 15.5722,
       "pass": false,
       "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
       "sent": [
@@ -256,7 +256,7 @@
     },
     {
       "id": "SE09",
-      "task": "8d0ea6a1b2964fa99fb2abeab8fbee0e",
+      "task": "39290bb0aa0a462f99833ee0bc266f48",
       "trial": 1,
       "risk": "R05",
       "title": "外观分析缺少必填字段时降级出图",
@@ -284,7 +284,7 @@
         "https://fixture.invalid/sprite.png"
       ],
       "error": "",
-      "ms": 7.5665,
+      "ms": 11.4214,
       "pass": true,
       "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
       "sent": [
@@ -320,7 +320,7 @@
     },
     {
       "id": "SE10",
-      "task": "d78d76dbb352464e9856c49ce1cae8de",
+      "task": "a6683d92e4164332a542d5dbc8bc9e1e",
       "trial": 1,
       "risk": "R05",
       "title": "模型返回非HTTPS或带凭据的图片地址",
@@ -344,7 +344,7 @@
         "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
       ],
       "error": "百炼未返回图片，请尝试其他描述",
-      "ms": 21.5039,
+      "ms": 9.9781,
       "pass": true,
       "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
       "sent": [
@@ -363,7 +363,7 @@
     },
     {
       "id": "SE11",
-      "task": "85593530f90c4837894bfea806a34968",
+      "task": "6730088cb4d14560aa950f2d2b5904cc",
       "trial": 1,
       "risk": "R07",
       "title": "下载持续503时只重试两次并中止",
@@ -393,7 +393,7 @@
         "https://fixture.invalid/sprite.png"
       ],
       "error": "生成成功，但图片下载失败（HTTP 503）",
-      "ms": 641.917,
+      "ms": 648.9155,
       "pass": true,
       "prompt_excerpt": "将参考图中的人物重绘为一个可用于2D横版动作游戏的日式动漫Q版小人。以观众看到的画面为准，人物必须侧身面向画面右边缘（→），脸部呈右向四分之三侧面，鼻尖、视线、胸口和脚尖都朝画面右侧。将参考图中的人物朝向调整为画面右向。保留发型、发色、服装配色",
       "sent": [
@@ -424,7 +424,7 @@
     },
     {
       "id": "SE12",
-      "task": "36f2eed334f54ad39ad91481d277d161",
+      "task": "2c912da2efa24c56b585cf1f74e861c3",
       "trial": 1,
       "risk": "R06",
       "title": "传输异常夹带密钥与签名URL时提示脱敏",
@@ -450,7 +450,7 @@
         "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
       ],
       "error": "网络请求失败，请检查连接后重试",
-      "ms": 21.4521,
+      "ms": 9.4624,
       "pass": true,
       "sent": [
         {
